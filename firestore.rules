@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() { return request.auth != null; }
+    function existing() { return resource.data; }
+    function incoming() { return request.resource.data; }
+    
+    function isValidStudent(data) {
+      return data.keys().hasAll(['id', 'rollNo', 'name', 'userId']) &&
+             data.userId == request.auth.uid &&
+             data.id is string && data.id.size() > 0 &&
+             data.rollNo is string &&
+             data.name is string && data.name.size() > 0;
+    }
+
+    function isValidAttendanceRecord(data) {
+      return data.keys().hasAll(['id', 'date', 'timestamp', 'subject', 'faculty', 'semester', 'year', 'presentIds', 'absentIds', 'total', 'userId']) &&
+             data.userId == request.auth.uid &&
+             data.id is string && data.id.size() > 0 &&
+             data.date is string &&
+             data.timestamp is number &&
+             data.subject is string &&
+             data.faculty is string &&
+             data.semester is string &&
+             data.year is string &&
+             data.presentIds is list &&
+             data.absentIds is list &&
+             data.total is number;
+    }
+
+    function isValidActivityLog(data) {
+      return data.keys().hasAll(['id', 'action', 'details', 'timestamp', 'type', 'userId']) &&
+             data.userId == request.auth.uid &&
+             data.id is string && data.id.size() > 0 &&
+             data.action is string &&
+             data.details is string &&
+             data.timestamp is number &&
+             data.type is string;
+    }
+
+    match /appSettings/{docId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /students/{studentId} {
+      allow read, list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidStudent(incoming());
+      allow update: if isSignedIn() && isValidStudent(incoming()) && incoming().userId == existing().userId;
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+
+    match /attendanceRecords/{recordId} {
+      allow read, list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidAttendanceRecord(incoming());
+      allow update: if isSignedIn() && isValidAttendanceRecord(incoming()) && incoming().userId == existing().userId;
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+
+    match /activityLogs/{logId} {
+      allow read, list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidActivityLog(incoming());
+      allow update: if isSignedIn() && isValidActivityLog(incoming()) && incoming().userId == existing().userId;
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "entities": {
+    "Student": {
+      "title": "Student",
+      "description": "A student in the class",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "rollNo": { "type": "string" },
+        "name": { "type": "string" },
+        "userId": { "type": "string" }
+      },
+      "required": ["id", "rollNo", "name", "userId"]
+    },
+    "AttendanceRecord": {
+      "title": "Attendance Record",
+      "description": "A record of attendance for a session",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string" },
+        "timestamp": { "type": "number" },
+        "subject": { "type": "string" },
+        "faculty": { "type": "string" },
+        "semester": { "type": "string" },
+        "year": { "type": "string" },
+        "presentIds": { "type": "array" },
+        "absentIds": { "type": "array" },
+        "total": { "type": "number" },
+        "userId": { "type": "string" }
+      },
+      "required": ["id", "date", "timestamp", "subject", "faculty", "semester", "year", "presentIds", "absentIds", "total", "userId"]
+    },
+    "ActivityLog": {
+      "title": "Activity Log",
+      "description": "A log of activity in the system",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "action": { "type": "string" },
+        "details": { "type": "string" },
+        "timestamp": { "type": "number" },
+        "type": { "type": "string" },
+        "userId": { "type": "string" }
+      },
+      "required": ["id", "action", "details", "timestamp", "type", "userId"]
+    }
+  },
+  "firestore": {
+    "students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Students list"
+    },
+    "attendanceRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Attendance history"
+    },
+    "activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Activity logs"
+    }
+  }
+}
